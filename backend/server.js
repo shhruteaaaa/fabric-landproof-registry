@@ -18,7 +18,7 @@ app.get("/api/history/:landID", (req, res) => {
     const landID = req.params.landID;
     console.log("Request received for:", landID);
 
-    const cmd = `wsl bash -lc "~/fabric-query.sh ${landID}"`;
+    const cmd = `wsl bash -lc "/home/shruti/fabric-query.sh ${landID}"`;
 
 
     exec(cmd, (error, stdout, stderr) => {
@@ -49,8 +49,9 @@ app.post("/api/store", (req, res) => {
 
     const { landID, dataHash, proofType } = req.body;
 
-    const cmd = `wsl bash -lc "~/fabric-store.sh ${landID} ${dataHash} ${proofType}"`;
-
+    const cmd = `wsl bash -lc "/home/shruti/fabric-store.sh ${landID} ${dataHash} ${proofType}"`;
+console.log("RUNNING COMMAND:");
+console.log(cmd);
     exec(cmd, (error, stdout, stderr) => {
 
         if (error) {

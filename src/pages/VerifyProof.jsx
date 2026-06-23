@@ -12,18 +12,67 @@ export default function VerifyProof({ proofs }) {
   const [result, setResult] = useState(null); // null | { valid: bool, proof? }
   const [loading, setLoading] = useState(false);
 
-  const handleVerify = () => {
-    if (!landID.trim() || !hash.trim()) return;
-    setLoading(true);
-    setResult(null);
-    setTimeout(() => {
-      const match = proofs.find(
-        (p) => p.landID.toUpperCase() === landID.toUpperCase().trim() && p.dataHash === hash.trim()
-      );
-      setResult({ valid: !!match, proof: match || null });
-      setLoading(false);
-    }, 1200);
-  };
+  const handleVerify = async () => {
+
+  if (!landID.trim() || !hash.trim()) return;
+
+  setLoading(true);
+  setResult(null);
+
+  try {
+
+    const response = await fetch(
+      `http://localhost:5000/api/history/${landID.trim()}`
+    );
+
+    const data = await response.json();
+    console.log("BLOCKCHAIN DATA:", data);
+
+const match = data.find(
+  (proof) => proof.dataHash === hash.trim()
+);
+
+console.log("SEARCH HASH:", hash.trim());
+console.log("MATCH FOUND:", match);
+
+    if (match) {
+
+      setResult({
+        valid: true,
+        proof: {
+          landID: landID,
+          proofType: match.proofType,
+          dataHash: match.dataHash,
+          submittedBy: match.submittedBy,
+          timestamp: match.timestamp,
+          blockNumber: "Blockchain"
+        }
+      });
+
+    } else {
+
+      setResult({
+        valid: false,
+        proof: null
+      });
+
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+    setResult({
+      valid: false,
+      proof: null
+    });
+
+  } finally {
+
+    setLoading(false);
+
+  }
+};
 
   const reset = () => { setResult(null); setLandID(""); setHash(""); };
 

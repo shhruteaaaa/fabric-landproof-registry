@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollText, User, Filter } from "lucide-react";
 import { PageHeader, Card, StatusBadge } from "../components/UI";
-import { mockAuditLog, actionColors } from "../data/mockData";
+import { actionColors } from "../data/mockData";
 
 function formatTime(iso) {
   return new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -17,11 +17,43 @@ function parseIdentity(actor) {
 export default function AuditTrail({ proofs }) {
   const [filter, setFilter] = useState("all");
   const [identityFilter, setIdentityFilter] = useState("all");
+const [landID, setLandID] = useState("");
+const [auditData, setAuditData] = useState([]);
+const loadAuditTrail = async () => {
 
-  const uniqueIdentities = [...new Set(mockAuditLog.map((l) => l.actor))];
-  const uniqueActions = [...new Set(mockAuditLog.map((l) => l.action))];
+  if (!landID.trim()) return;
 
-  const filtered = mockAuditLog.filter((log) => {
+  try {
+
+    const response = await fetch(
+      `http://localhost:5000/api/history/${landID.trim()}`
+    );
+
+    const data = await response.json();
+
+    const formatted = data.map((proof, index) => ({
+      id: index,
+      timestamp: proof.timestamp,
+      actor: proof.submittedBy,
+      action: proof.proofType,
+      landID: landID,
+      hash: proof.dataHash,
+      status: "SUCCESS"
+    }));
+
+    setAuditData(formatted);
+
+  } catch (err) {
+
+    console.error(err);
+    alert("Failed to load audit trail");
+
+  }
+};
+  const uniqueIdentities = [...new Set(auditData.map((l) => l.actor))];
+  const uniqueActions = [...new Set(auditData.map((l) => l.action))];
+
+  const filtered = auditData.filter((log) => {
     const matchAction = filter === "all" || log.action === filter;
     const matchIdent = identityFilter === "all" || log.actor === identityFilter;
     return matchAction && matchIdent;
@@ -29,7 +61,7 @@ export default function AuditTrail({ proofs }) {
 
   // Identity summary
   const identitySummary = uniqueIdentities.map((actor) => {
-    const logs = mockAuditLog.filter((l) => l.actor === actor);
+    const logs = auditData.filter((l) => l.actor === actor);
     const { msp, cn, ou } = parseIdentity(actor);
     return { actor, msp, cn, ou, count: logs.length, success: logs.filter((l) => l.status === "SUCCESS").length };
   });
@@ -37,7 +69,21 @@ export default function AuditTrail({ proofs }) {
   return (
     <div className="p-8">
       <PageHeader title="Audit Trail" subtitle="Complete immutable log of all Fabric identities and chaincode invocations" />
+<div className="mb-6 flex gap-3">
+  <input
+    value={landID}
+    onChange={(e) => setLandID(e.target.value.toUpperCase())}
+    placeholder="Enter Land ID (e.g. LAND888)"
+    className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-100"
+  />
 
+  <button
+    onClick={loadAuditTrail}
+    className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg font-semibold"
+  >
+    Load Audit Trail
+  </button>
+</div>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
         {/* Identity Cards */}
         <div className="xl:col-span-1">
@@ -145,10 +191,10 @@ export default function AuditTrail({ proofs }) {
       {/* Summary Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Events", value: mockAuditLog.length, color: "text-white" },
-          { label: "Successful", value: mockAuditLog.filter(l => l.status === "SUCCESS").length, color: "text-emerald-400" },
-          { label: "Failed", value: mockAuditLog.filter(l => l.status === "FAILED").length, color: "text-red-400" },
-          { label: "Unique Identities", value: uniqueIdentities.length, color: "text-cyan-400" },
+          { label: "Total Events", value: auditData.length, color: "text-white" },
+{ label: "Successful", value: auditData.filter(l => l.status === "SUCCESS").length, color: "text-emerald-400" },
+{ label: "Failed", value: auditData.filter(l => l.status === "FAILED").length, color: "text-red-400" },
+{ label: "Unique Identities", value: uniqueIdentities.length, color: "text-cyan-400" },
         ].map(({ label, value, color }) => (
           <Card key={label} className="p-4">
             <p className="text-xs text-slate-500 mb-1">{label}</p>

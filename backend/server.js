@@ -67,6 +67,30 @@ console.log(cmd);
         });
     });
 });
+app.get("/api/status", (req, res) => {
+
+    exec(
+        'docker ps --format "{{.Names}}"',
+        (error, stdout) => {
+
+            const dockerRunning = !error;
+
+            const fabricRunning =
+                stdout.includes("peer0.org1.example.com") &&
+                stdout.includes("orderer.example.com");
+
+            res.json({
+                docker: dockerRunning,
+                fabric: fabricRunning,
+                backend: true,
+                channel: "mychannel",
+                chaincode: "landproof"
+            });
+
+        }
+    );
+
+});
 app.listen(5000, () => {
     console.log("Backend running on http://localhost:5000");
 });

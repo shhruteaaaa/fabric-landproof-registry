@@ -1,14 +1,49 @@
+import { useState, useEffect } from "react";
 import { Map, FileText, ShieldCheck, AlertCircle, Activity } from "lucide-react";
 import { StatCard, Card, PageHeader, ProofTypeBadge, HashDisplay } from "../components/UI";
-
 function formatTime(iso) {
   const d = new Date(iso);
   return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 export default function Dashboard({ proofs, stats }) {
-  const recent = proofs.slice(0, 5);
 
+  const [status, setStatus] = useState(null);
+
+const recent = proofs.slice(0, 5);
+useEffect(() => {
+
+  const loadStatus = async () => {
+
+    try {
+
+      const response = await fetch("http://localhost:5000/api/status");
+
+      const data = await response.json();
+
+      setStatus(data);
+
+    } catch {
+
+      setStatus({
+        docker: false,
+        fabric: false,
+        backend: false,
+        channel: "N/A",
+        chaincode: "N/A"
+      });
+
+    }
+
+  };
+
+  loadStatus();
+
+  const timer = setInterval(loadStatus, 5000);
+
+  return () => clearInterval(timer);
+
+}, []);
   return (
     <div className="p-8">
       <PageHeader
@@ -74,14 +109,38 @@ export default function Dashboard({ proofs, stats }) {
           <Card className="p-5">
             <h2 className="text-sm font-semibold text-slate-200 mb-4">Network Status</h2>
             <div className="space-y-3">
-              {[
-                { label: "Channel", value: stats.channelName, mono: true },
-                { label: "Chaincode", value: stats.chaincodeVersion, mono: true },
-                { label: "Peers Online", value: `${stats.networkPeers} / 4`, mono: false },
-                { label: "Latest Block", value: `#${stats.lastBlockHeight}`, mono: true },
-                { label: "Consensus", value: "RAFT", mono: false },
-                { label: "TLS", value: "Enabled", mono: false },
-              ].map(({ label, value, mono }) => (
+		{[
+  {
+    label: "Docker",
+    value: status?.docker ? "🟢 Running" : "🔴 Offline",
+    mono: false,
+  },
+  {
+    label: "Fabric",
+    value: status?.fabric ? "🟢 Connected" : "🔴 Offline",
+    mono: false,
+  },
+  {
+    label: "Backend",
+    value: status?.backend ? "🟢 Online" : "🔴 Offline",
+    mono: false,
+  },
+  {
+    label: "Channel",
+    value: status?.channel || "N/A",
+    mono: true,
+  },
+  {
+    label: "Chaincode",
+    value: status?.chaincode || "N/A",
+    mono: true,
+  },
+  {
+    label: "Consensus",
+    value: "RAFT",
+    mono: false,
+  },
+		].map(({ label, value, mono }) => (
                 <div key={label} className="flex items-center justify-between py-1.5 border-b border-slate-800/60 last:border-0">
                   <span className="text-xs text-slate-500">{label}</span>
                   <span className={`text-xs text-slate-300 ${mono ? "font-mono" : "font-medium"}`}>{value}</span>

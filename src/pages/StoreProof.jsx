@@ -20,7 +20,27 @@ export default function StoreProof({ addProof }) {
     else if (form.dataHash.trim().length < 4) e.dataHash = "Hash appears too short";
     return e;
   };
+const handleFileUpload = async (e) => {
 
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  const buffer = await file.arrayBuffer();
+
+  const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+  const hash = hashArray
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  setForm((prev) => ({
+    ...prev,
+    dataHash: hash,
+  }));
+};
   const handleSubmit = async () => {
   try {
     setLoading(true);
@@ -154,7 +174,24 @@ export default function StoreProof({ addProof }) {
                 </select>
               </div>
             </div>
+<div>
+  <div className="space-y-1.5">
+    <label className="flex items-center gap-1.5 text-xs font-medium text-slate-400 uppercase tracking-wider">
+      Upload Document
+    </label>
 
+    <input
+      type="file"
+      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+      onChange={handleFileUpload}
+      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-100"
+    />
+
+    <p className="text-xs text-slate-600">
+      SHA-256 hash will be generated automatically.
+    </p>
+  </div>
+</div>
             <div>
               <div className="space-y-1.5">
                 <label htmlFor="dataHash" className="flex items-center gap-1.5 text-xs font-medium text-slate-400 uppercase tracking-wider">

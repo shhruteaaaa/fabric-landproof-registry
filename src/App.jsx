@@ -17,14 +17,29 @@ useEffect(() => {
   fetch(`http://localhost:5000/api/history/${currentLandID}`)
     .then((res) => res.json())
     .then((data) => {
-      const formatted = data.map((item) => ({
-        landID: currentLandID,
-        proofType: item.proofType,
-        dataHash: item.dataHash,
-        submittedBy: item.submittedBy,
-        timestamp: item.timestamp,
-      }));
+const formatted = data.map((item) => ({
 
+  landID: item.value?.landID || currentLandID,
+
+  proofType: item.value?.proofType || "DOCUMENT",
+
+  dataHash: item.value?.dataHash || "",
+
+  submittedBy:
+    item.value?.lastUpdatedBy ||
+    "Hyperledger Fabric",
+
+  timestamp:
+    item.value?.timestamp ||
+    new Date(
+      Number(item.timestamp?.seconds) * 1000
+    ).toISOString(),
+
+  status: item.value?.status || "STORED",
+
+  txId: item.txId,
+
+}));
       setProofs(formatted);
     })
     .catch((err) => {

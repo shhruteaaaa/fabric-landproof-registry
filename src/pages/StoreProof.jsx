@@ -41,12 +41,19 @@ const handleFileUpload = async (e) => {
     dataHash: hash,
   }));
 };
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
+  const validationErrors = validate();
+
+  if (Object.keys(validationErrors).length > 0) {
+    setErrors(validationErrors);
+    return;
+  }
+
+  setErrors({});
+
   try {
     setLoading(true);
-
-    const response = await fetch("http://localhost:5000/api/store", {
-      method: "POST",
+const response = await fetch("http://localhost:5000/api/store", {      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },

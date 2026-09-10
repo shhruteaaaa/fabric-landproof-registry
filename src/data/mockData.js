@@ -78,14 +78,24 @@ export const mockAuditLog = [
 ];
 
 export const proofTypeColors = {
-  SaleDeed: "text-violet-400 bg-violet-400/10 border-violet-400/30",
-  SurveyMap: "text-cyan-400 bg-cyan-400/10 border-cyan-400/30",
-  OwnershipCertificate: "text-emerald-400 bg-emerald-400/10 border-emerald-400/30",
+  SaleDeed: "text-maroon-700 bg-maroon-50 border-maroon-200",
+  OwnershipDeed: "text-navy-700 bg-navy-50 border-navy-200",
+  WillInheritanceDeed: "text-gold-700 bg-gold-50 border-gold-300",
+  GiftDeed: "text-emerald-700 bg-emerald-50 border-emerald-200",
+  ExchangeDeed: "text-brand-700 bg-brand-50 border-brand-200",
 };
 
+export const DEED_TYPES = [
+  { value: "SaleDeed", label: "Sale Deed" },
+  { value: "OwnershipDeed", label: "Ownership Deed" },
+  { value: "WillInheritanceDeed", label: "Will & Inheritance Deed" },
+  { value: "GiftDeed", label: "Gift Deed" },
+  { value: "ExchangeDeed", label: "Exchange Deed" },
+];
+
 export const actionColors = {
-  StoreProof: "text-blue-400 bg-blue-400/10",
-  VerifyProof: "text-emerald-400 bg-emerald-400/10",
-  GetAllProofs: "text-slate-400 bg-slate-400/10",
-  GetLatestProof: "text-amber-400 bg-amber-400/10",
+  StoreProof: "text-navy-700 bg-navy-50",
+  VerifyProof: "text-emerald-700 bg-emerald-50",
+  GetAllProofs: "text-slate-600 bg-slate-100",
+  GetLatestProof: "text-gold-700 bg-gold-50",
 };

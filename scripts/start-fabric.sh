@@ -4,7 +4,7 @@ echo "===================================="
 echo " Starting Hyperledger Fabric..."
 echo "===================================="
 
-cd ~/fabric-dev/fabric-samples/test-network || {
+cd /Users/nisthagoyal/fabric-dev/fabric-samples/test-network || {
     echo "❌ Fabric test-network not found."
     exit 1
 }

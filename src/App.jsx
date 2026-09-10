@@ -1,72 +1,100 @@
-import { useState, useEffect } from "react";
-import Sidebar from "./components/Sidebar";
-import Dashboard from "./pages/Dashboard";
-import StoreProof from "./pages/StoreProof";
-import VerifyProof from "./pages/VerifyProof";
-import ProofHistory from "./pages/ProofHistory";
-import AuditTrail from "./pages/AuditTrail";
-import { mockProofs, mockStats } from "./data/mockData";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import CitizenLayout from "./layouts/CitizenLayout";
+import DepartmentLayout from "./layouts/DepartmentLayout";
+
+import CitizenHome from "./pages/citizen/Home";
+import CitizenRecords from "./pages/citizen/Records";
+
+import DepartmentLogin from "./pages/department/Login";
+import DepartmentDashboard from "./pages/department/Dashboard";
+import DepartmentNewRegistry from "./pages/department/NewRegistry";
+import DepartmentQueue from "./pages/department/Queue";
+import DepartmentRecords from "./pages/department/Records";
+import RegistryDetail from "./pages/department/RegistryDetail";
+import DepartmentHelp from "./pages/department/Help";
+
+import Help from "./pages/Help";
 
 export default function App() {
-  const [activePage, setActivePage] = useState("dashboard");
-  const [darkMode, setDarkMode] = useState(true);
-  const [proofs, setProofs] = useState([]);
-  const [currentLandID, setCurrentLandID] = useState("LAND100");
-
-useEffect(() => {
-  fetch(`http://localhost:5000/api/history/${currentLandID}`)
-    .then((res) => res.json())
-    .then((data) => {
-const formatted = data.map((item) => ({
-
-  landID: item.value?.landID || currentLandID,
-
-  proofType: item.value?.proofType || "DOCUMENT",
-
-  dataHash: item.value?.dataHash || "",
-
-  submittedBy:
-    item.value?.lastUpdatedBy ||
-    "Hyperledger Fabric",
-
-  timestamp:
-    item.value?.timestamp ||
-    new Date(
-      Number(item.timestamp?.seconds) * 1000
-    ).toISOString(),
-
-  status: item.value?.status || "STORED",
-
-  txId: item.txId,
-
-}));
-      setProofs(formatted);
-    })
-    .catch((err) => {
-      console.error("Failed to fetch blockchain data:", err);
-      setProofs([]);
-    });
-}, [currentLandID]);
-  const addProof = (newProof) => {
-    setProofs((prev) => [newProof, ...prev]);
-  };
-
-  const pages = { dashboard: Dashboard, store: StoreProof, verify: VerifyProof, history: ProofHistory, audit: AuditTrail };
-  const PageComponent = pages[activePage] || Dashboard;
-
   return (
-    <div className={darkMode ? "dark" : ""}>
-      <div className="flex h-screen bg-slate-950 text-slate-100 font-sans overflow-hidden">
-        <Sidebar activePage={activePage} setActivePage={setActivePage} darkMode={darkMode} setDarkMode={setDarkMode} />
-        <main className="flex-1 overflow-y-auto bg-slate-950">
-          <PageComponent
-  proofs={proofs}
-  stats={mockStats}
-  addProof={addProof}
-  setCurrentLandID={setCurrentLandID}
-/>
-        </main>
-      </div>
-    </div>
+    <AuthProvider>
+      <Routes>
+        {/* Standalone department login page — no shared header/sidebar chrome.
+            (Citizen login is now a popup card from the header, not a route.) */}
+        <Route path="/department" element={<DepartmentLogin />} />
+        <Route path="/department/login" element={<DepartmentLogin />} />
+
+        {/* Citizen portal */}
+        <Route element={<CitizenLayout />}>
+          <Route path="/" element={<CitizenHome />} />
+          <Route path="/citizen/help" element={<Help />} />
+          <Route
+            path="/citizen/records"
+            element={
+              <ProtectedRoute role="citizen">
+                <CitizenRecords />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        {/* Department portal */}
+        <Route element={<DepartmentLayout />}>
+          <Route
+            path="/department/dashboard"
+            element={
+              <ProtectedRoute role="official">
+                <DepartmentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/department/new-registry"
+            element={
+              <ProtectedRoute role="official">
+                <DepartmentNewRegistry />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/department/queue"
+            element={
+              <ProtectedRoute role="official">
+                <DepartmentQueue />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/department/records"
+            element={
+              <ProtectedRoute role="official">
+                <DepartmentRecords />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/department/registry/:khasra"
+            element={
+              <ProtectedRoute role="official">
+                <RegistryDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/department/help"
+            element={
+              <ProtectedRoute role="official">
+                <DepartmentHelp />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
